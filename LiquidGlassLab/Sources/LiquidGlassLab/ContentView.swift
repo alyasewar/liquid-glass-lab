@@ -17,7 +17,7 @@ public struct ContentView: View {
     public var body: some View {
         HStack(spacing: 0) {
             LabSidebar(selectedLab: $selectedLab)
-                .frame(width: 158)
+                .frame(width: 172)
 
             Divider()
                 .overlay(.white.opacity(0.08))
@@ -33,6 +33,9 @@ public struct ContentView: View {
         }
         .background(LabBackground())
         .frame(minWidth: 900, minHeight: 620)
+        // Every surface here is drawn for a dark room, so text must not follow a light system setting.
+        .environment(\.colorScheme, .dark)
+        .preferredColorScheme(.dark)
     }
 
     private var keycapLab: some View {
@@ -82,9 +85,10 @@ struct LabSidebar: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Labs")
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.white)
                 Text("Pick a surface")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.white.opacity(0.62))
             }
             .padding(.bottom, 8)
 
@@ -100,11 +104,13 @@ struct LabSidebar: View {
                             .frame(width: 20)
                         Text(tab.title)
                             .font(.system(size: 14, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize()
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 42)
-                    .foregroundStyle(selectedLab == tab ? .white : .secondary)
+                    .foregroundStyle(Color.white.opacity(selectedLab == tab ? 1 : 0.7))
                     .background(selectedLab == tab ? .white.opacity(0.16) : .white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1336,6 +1342,7 @@ struct SpringSelector: View {
                         VStack(spacing: 5) {
                             Image(systemName: preset.symbol)
                                 .font(.system(size: 17, weight: .semibold))
+                                .frame(height: 20)
                             Text(preset.title)
                                 .font(.system(size: 12, weight: .semibold))
                                 .lineLimit(1)
@@ -1417,6 +1424,18 @@ struct LiquidPlayground: View {
                 }
                 .padding(24)
             }
+            .onAppear { keepInside(size) }
+            .onChange(of: size) { _, new in keepInside(new) }
+        }
+    }
+
+    /// Keeps every keycap fully on the canvas, whatever the window size.
+    private func keepInside(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        for i in blobs.indices {
+            let reach = hypot(blobs[i].size.width, blobs[i].size.height) / 2
+            blobs[i].position.x = min(max(blobs[i].position.x, reach), max(reach, size.width - reach))
+            blobs[i].position.y = min(max(blobs[i].position.y, reach), max(reach, size.height - reach))
         }
     }
 
@@ -1528,12 +1547,17 @@ struct KeycapBlob: View {
                         .stroke(.white.opacity(0.16), lineWidth: 1)
                         .blur(radius: 0.2)
                 }
-                .overlay(alignment: .topLeading) {
-                    Capsule()
-                        .fill(.white.opacity(0.34))
-                        .frame(width: blob.size.width * 0.28, height: 9)
-                        .blur(radius: 5)
-                        .offset(x: blob.size.width * 0.19, y: blob.size.height * 0.17)
+                .overlay {
+                    // Light falls across the whole cap from the top left, not as a painted-on dash.
+                    KeycapShape(wobble: blob.wobble)
+                        .fill(
+                            RadialGradient(
+                                colors: [.white.opacity(0.34), .white.opacity(0.06), .clear],
+                                center: UnitPoint(x: 0.22, y: 0.08),
+                                startRadius: 0,
+                                endRadius: blob.size.width * 0.8
+                            )
+                        )
                 }
                 .overlay {
                     Image(systemName: blob.symbol)
@@ -1626,8 +1650,8 @@ struct ChipView: View {
         .frame(height: 44)
         .background(chip.color.opacity(isSelected ? 0.72 : (isDragging ? 0.36 : 0.18)), in: Capsule())
         .overlay {
-            Capsule()
-                .stroke(isSelected ? .white.opacity(0.56) : .white.opacity(0.22), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 22, style: .circular)
+                .strokeBorder(isSelected ? .white.opacity(0.56) : .white.opacity(0.22), lineWidth: 1)
         }
         .shadow(color: isSelected ? chip.color.opacity(0.28) : .clear, radius: 12, y: 8)
         .scaleEffect(isDragging || isSelected ? 1.04 : 1)
@@ -1854,20 +1878,12 @@ struct GlassSurfaceModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .stroke(
                         LinearGradient(
-                            colors: [.white.opacity(0.72), .white.opacity(0.16), .black.opacity(0.12)],
+                            colors: [.white.opacity(0.42), .white.opacity(0.14), .white.opacity(0.24)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
                         lineWidth: 1
                     )
-                    .blendMode(.screen)
-            }
-            .overlay(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: cornerRadius * 0.72, style: .continuous)
-                    .fill(.white.opacity(0.14))
-                    .frame(width: cornerRadius * 1.9, height: cornerRadius * 0.64)
-                    .blur(radius: 8)
-                    .offset(x: cornerRadius * 0.34, y: cornerRadius * 0.32)
             }
             .shadow(color: .black.opacity(0.16), radius: 24, y: 16)
     }
@@ -2217,7 +2233,7 @@ struct LiquidBlob: Identifiable {
             size: CGSize(width: 186, height: 166),
             radius: 46,
             iconSize: 34,
-            position: CGPoint(x: 750, y: 270),
+            position: CGPoint(x: 750, y: 400),
             rotation: 9,
             wobble: 0
         ),
