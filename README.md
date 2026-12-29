@@ -4,24 +4,27 @@
 
 ![Four glass keycaps beside controls for duration, bounce, snap and viscosity](docs/screenshot.jpg)
 
-## Open It
+## Two surfaces
 
-Open `LiquidGlassLab/LiquidGlassLab.xcodeproj` in Xcode, choose the `LiquidGlassLab` scheme, then run or preview on "My Mac".
+- **Keycaps.** Four glass keys you can throw around. Four sliders change how they move, and a snap grid pulls them into place.
+- **Pure Glass.** A search field, a dock and a magnifier over a moving background, to see how clear glass bends what is behind it.
 
-The Swift package is still here for command-line builds, but Xcode previews should use the `.xcodeproj`. The project has `ENABLE_DEBUG_DYLIB = YES` enabled for Debug builds, which Xcode now requires for app previews.
+## What the sliders do
 
-## What To Tinker With
+| Slider | In the code |
+|---|---|
+| Duration, Bounce | SwiftUI's `spring(duration:bounce:)`: roughly how long it takes, and how far it overshoots |
+| Snap | How much of the throw counts. SwiftUI predicts where a drag would coast to, and the key goes to the anchor nearest that point, not nearest your finger |
+| Viscosity | The blur behind the keys, from 24 to 46 points, so the glow of two close keys runs together |
 
-- `LiquidGlassLab/Sources/LiquidGlassLab/ContentView.swift` contains the playground UI and previews.
-- `SpringPreset` maps the segmented control to `.smooth`, `.snappy`, and `.bouncy` animations.
-- `DraggableGlassBlob` combines `DragGesture`, predicted end translation, nearest-anchor snapping, and spring retargeting.
-- `LiquidMesh` uses `Canvas` filters to make nearby blobs visually merge like liquid.
-- `GlassSurfaceModifier` is a reusable material/highlight/shadow recipe for frosted-glass controls.
-- `ReorderShelf` is a small pure-SwiftUI reorder playground inspired by package-style drag APIs.
+The glass is Apple's own `glassEffect` on macOS 26. On macOS 15 a blurred material with a highlight and a shadow stands in for it.
+
+## Run it
+
+Needs macOS 15 and Xcode 16 or newer. Building with the real glass needs Xcode 26.
+
+Open `LiquidGlassLab/LiquidGlassLab.xcodeproj`, choose the `LiquidGlassLab` scheme and run it on **My Mac**. Everything is in one file, `ContentView.swift`; start with `DraggableGlassBlob` for the dragging and `LiquidMesh` for the blur.
 
 ## Inspiration
 
-- <https://github.com/amosgyamfi/open-swiftui-animations>
-- <https://github.com/GetStream/swiftui-spring-animations>
-- <https://github.com/FluidGroup/swiftui-snap-dragging-modifier>
-- <https://github.com/mufasayc/Dragula>
+[open-swiftui-animations](https://github.com/amosgyamfi/open-swiftui-animations), [swiftui-spring-animations](https://github.com/GetStream/swiftui-spring-animations), [swiftui-snap-dragging-modifier](https://github.com/FluidGroup/swiftui-snap-dragging-modifier) and [Dragula](https://github.com/mufasayc/Dragula).
