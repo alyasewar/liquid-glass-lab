@@ -12,14 +12,6 @@ Glass made by hand in a Metal shader. Drag the drops: they stretch as they move,
 
 ![The same glass over straight coloured lines, which bend at its edges](docs/lines.jpg)
 
-| Control | What it changes |
-|---|---|
-| Refractive index | How strongly light bends. Water is 1.33, glass 1.52, ruby 1.77 and diamond 2.42 |
-| Edge depth | How wide the rounded edge is. Wide enough, and the whole drop becomes a dome |
-| Pull between drops | How far apart two drops start to join |
-| Colour split | How much more blue bends than red, which gives the rainbow edges |
-| Frost | How far each ray is scattered |
-
 ### Springs
 
 Four keycaps to throw. The curve is the spring itself, with how far it overshoots and when it settles, and a dot runs along it as the key flies.
@@ -39,15 +31,9 @@ For every pixel, the shader asks where the light that reaches your eye came from
 3. **Bending.** The slope there gives the direction the surface faces. Snell's law bends a ray that goes straight down, once each for red, green and blue, and the picture is read where each one lands.
 4. **Shine.** Steep surfaces mirror more light, by [Schlick's approximation](https://doi.org/10.1111/1467-8659.1330233), with one lamp at the top left.
 
-It is a simplification: a ray bends once, on the way in, and never bounces inside.
-
-The numbers under the spring curve are read off the curve: the highest point, and the last moment it is more than 1% away from the end. **Throw** sets how much of the speed counts. SwiftUI predicts where a drag would coast to, and the key goes to the free spot nearest that point.
-
 ## Run it
 
 Needs macOS 15 and Xcode 26. Open `LiquidGlassLab/LiquidGlassLab.xcodeproj` and run it on **My Mac**. On macOS 15 a blurred material stands in for Apple's glass; that has not been tried on a real macOS 15 Mac.
-
-The shader is in [`GlassShader.swift`](LiquidGlassLab/App/GlassShader.swift) and is compiled when the app starts, so you don't need Xcode's separate Metal Toolchain.
 
 ## Credits
 
